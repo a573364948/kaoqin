@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run dev:*)",
+      "Bash(grep:*)",
+      "Bash(sqlite3:*)",
+      "Bash(ls:*)",
+      "Bash(npm install:*)",
+      "Bash(npm run build:*)",
+      "Bash(node:*)",
+      "Bash(npm run pack-portable:*)",
+      "WebFetch(domain:docs.anthropic.com)",
+      "Bash(claude mcp add:*)",
+      "Bash(echo)",
+      "WebFetch(domain:localhost)",
+      "Bash(curl:*)",
+      "Bash(timeout:*)",
+      "Bash(ss:*)",
+      "WebFetch(domain:172.28.191.12)",
+      "Bash(npx next dev:*)",
+      "Bash(npx next:*)",
+      "Bash(rm:*)",
+      "Bash(npm cache clean:*)",
+      "Bash(NODE_OPTIONS=\"--max-old-space-size=2048\" npx next dev --port 3000)",
+      "Bash(pgrep:*)",
+      "Bash(pkill:*)",
+      "Bash(kill:*)",
+      "Bash(python3:*)",
+      "Bash(npm rebuild:*)",
+      "Bash(npm uninstall:*)",
+      "Bash(npx tsc:*)",
+      "Bash(true)",
+      "Bash(find:*)",
+      "Bash(npx postcss:*)"
+    ],
+    "deny": []
+  }
+}
