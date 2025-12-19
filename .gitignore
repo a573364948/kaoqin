@@ -48,3 +48,9 @@ backups/
 .vscode/
 .idea/
 .cache/
+
+# Local tooling / artifacts
+.specstory/
+*.tsbuildinfo
+test-export-*.xlsx
+历史数据/

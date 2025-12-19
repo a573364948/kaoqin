@@ -1,11 +1,15 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { usePathname } from "next/navigation"
 import { Sidebar } from "@/components/sidebar"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Settings, Bell, RefreshCw, User, ChevronDown } from "lucide-react"
+import { Settings, Bell, RefreshCw, User, ChevronDown, ArrowRightLeft } from "lucide-react"
+
+const MAIN_UI_URL = process.env.NEXT_PUBLIC_MAIN_UI_URL || 'http://localhost:5173'
+const KAOQIN_UI_URL = process.env.NEXT_PUBLIC_KAOQIN_UI_URL || 'http://localhost:4000'
+const PERSONNEL_UI_URL = process.env.NEXT_PUBLIC_PERSONNEL_UI_URL || 'http://localhost:3000/personnel-ui'
 
 // 页面配置映射
 const PAGE_CONFIG = {
@@ -96,12 +100,55 @@ export function UnifiedLayout({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [isNavigating, setIsNavigating] = useState(false)
+  const [systemMenuOpen, setSystemMenuOpen] = useState(false)
+  const closeSystemMenuTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pathname = usePathname()
 
   useEffect(() => {
     setMounted(true)
     setLastUpdated(new Date())
   }, [])
+
+  const cancelSystemMenuClose = () => {
+    if (!closeSystemMenuTimer.current) return
+    clearTimeout(closeSystemMenuTimer.current)
+    closeSystemMenuTimer.current = null
+  }
+
+  const scheduleSystemMenuClose = () => {
+    cancelSystemMenuClose()
+    closeSystemMenuTimer.current = setTimeout(() => {
+      setSystemMenuOpen(false)
+      closeSystemMenuTimer.current = null
+    }, 150)
+  }
+
+  useEffect(() => {
+    return () => cancelSystemMenuClose()
+  }, [])
+
+  const normalizeSystemUrl = (rawUrl: string) => {
+    if (!rawUrl) return rawUrl
+    try {
+      const target = new URL(rawUrl)
+      const currentHost = window.location.hostname
+      const currentProtocol = window.location.protocol
+      if (currentHost && (target.hostname === 'localhost' || target.hostname === '127.0.0.1')) {
+        target.hostname = currentHost
+        target.protocol = currentProtocol
+      }
+      return target.toString()
+    } catch {
+      return rawUrl
+    }
+  }
+
+  const openExternalSystem = (url: string) => {
+    if (!url) return
+    const finalUrl = normalizeSystemUrl(url)
+    const win = window.open(finalUrl, '_blank', 'noopener,noreferrer')
+    if (win) win.opener = null
+  }
 
   // 监听路由变化，更新最后更新时间
   useEffect(() => {
@@ -181,6 +228,38 @@ export function UnifiedLayout({ children }: { children: React.ReactNode }) {
               <span className="text-sm text-gray-500 font-chinese leading-relaxed">
                 最后更新: {mounted && lastUpdated ? lastUpdated.toLocaleTimeString() : '--:--:--'}
               </span>
+              <DropdownMenu open={systemMenuOpen} onOpenChange={setSystemMenuOpen}>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="font-chinese"
+                    onMouseEnter={() => {
+                      cancelSystemMenuClose()
+                      setSystemMenuOpen(true)
+                    }}
+                    onMouseLeave={scheduleSystemMenuClose}
+                    onFocus={() => setSystemMenuOpen(true)}
+                  >
+                    <ArrowRightLeft className="w-4 h-4 mr-2" />
+                    系统切换
+                    <ChevronDown className="w-4 h-4 ml-2" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  className="font-chinese"
+                  onMouseEnter={() => {
+                    cancelSystemMenuClose()
+                    setSystemMenuOpen(true)
+                  }}
+                  onMouseLeave={scheduleSystemMenuClose}
+                >
+                  <DropdownMenuItem onClick={() => openExternalSystem(MAIN_UI_URL)}>主业务系统</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => openExternalSystem(KAOQIN_UI_URL)}>考勤系统</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => openExternalSystem(PERSONNEL_UI_URL)}>人员信息系统</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               <Button
                 variant="outline"
                 size="sm"
