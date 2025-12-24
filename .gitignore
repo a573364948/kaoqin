@@ -41,6 +41,7 @@ Thumbs.db
 
 # Backups
 backups/
+*.bak
 
 # Env and IDE
 .env
